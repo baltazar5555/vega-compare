@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEGA Compare — AI Document Comparison</title>
+<style>
+:root {
+  --navy: #1B2A4A;
+  --navy-light: #2D4A7A;
+  --green: #2E7D32;
+  --green-light: #43A047;
+  --red: #C62828;
+  --red-bg: #FFEBEE;
+  --red-border: #EF9A9A;
+  --orange: #E65100;
+  --orange-bg: #FFF3E0;
+  --orange-border: #FFCC80;
+  --green-bg: #E8F5E9;
+  --green-border: #A5D6A7;
+  --surface: #FAFBFD;
+  --card: #FFFFFF;
+  --text: #1a1a2e;
+  --muted: #5a6577;
+  --border: #E2E6ED;
+  --shadow: 0 2px 8px rgba(27,42,74,0.08);
+  --shadow-lg: 0 8px 32px rgba(27,42,74,0.12);
+  --radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --navy: #a3b8d8;
+    --navy-light: #7a9cc6;
+    --surface: #0F1724;
+    --card: #1a2538;
+    --text: #e2e8f0;
+    --muted: #8a9bb5;
+    --border: #2a3a52;
+    --shadow: 0 2px 8px rgba(0,0,0,0.3);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+    --red-bg: #2a1215;
+    --red-border: #5c2a2a;
+    --orange-bg: #2a1f0f;
+    --orange-border: #5c4a1a;
+    --green-bg: #0f2a15;
+    --green-border: #1a5c2a;
+  }
+}
+:root[data-theme="dark"] {
+  --navy: #a3b8d8;
+  --navy-light: #7a9cc6;
+  --surface: #0F1724;
+  --card: #1a2538;
+  --text: #e2e8f0;
+  --muted: #8a9bb5;
+  --border: #2a3a52;
+  --shadow: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+  --red-bg: #2a1215;
+  --red-border: #5c2a2a;
+  --orange-bg: #2a1f0f;
+  --orange-border: #5c4a1a;
+  --green-bg: #0f2a15;
+  --green-border: #1a5c2a;
+}
+:root[data-theme="light"] {
+  --navy: #1B2A4A;
+  --navy-light: #2D4A7A;
+  --surface: #FAFBFD;
+  --card: #FFFFFF;
+  --text: #1a1a2e;
+  --muted: #5a6577;
+  --border: #E2E6ED;
+  --shadow: 0 2px 8px rgba(27,42,74,0.08);
+  --shadow-lg: 0 8px 32px rgba(27,42,74,0.12);
+  --red-bg: #FFEBEE;
+  --red-border: #EF9A9A;
+  --orange-bg: #FFF3E0;
+  --orange-border: #FFCC80;
+  --green-bg: #E8F5E9;
+  --green-border: #A5D6A7;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--surface);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.hero {
+  background: linear-gradient(135deg, #1B2A4A 0%, #2D4A7A 50%, #1B3A5A 100%);
+  color: #fff;
+  padding: 48px 24px 40px;
+  text-align: center;
+  position: relative;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 900px;
+  margin: 0 auto 32px;
+}
+.logo {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.7);
+}
+.lang-switch {
+  display: flex;
+  gap: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 3px;
+}
+.lang-btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255,255,255,0.6);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+}
+.lang-btn.active {
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+}
+.lang-btn:hover { color: #fff; }
+.hero h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  margin-bottom: 12px;
+  text-wrap: balance;
+}
+.hero p {
+  font-size: 17px;
+  color: rgba(255,255,255,0.75);
+  max-width: 560px;
+  margin: 0 auto;
+}
+.trust-bar {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-top: 28px;
+  flex-wrap: wrap;
+}
+.trust-item {
+  font-size: 13px;
+  color: rgba(255,255,255,0.55);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.trust-item .dot {
+  width: 6px; height: 6px;
+  background: #43A047;
+  border-radius: 50%;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.api-bar {
+  margin-top: -20px;
+  margin-bottom: 32px;
+  position: relative;
+  z-index: 2;
+}
+.api-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-lg);
+}
+.api-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+.api-toggle-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.api-toggle-status {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.api-toggle-status.ok { background: var(--green-bg); color: var(--green); }
+.api-toggle-status.missing { background: var(--red-bg); color: var(--red); }
+.api-fields {
+  display: none;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.api-fields.open { display: block; }
+.api-fields label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.api-fields input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: 'Courier New', monospace;
+  background: var(--surface);
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.api-fields input:focus {
+  outline: none;
+  border-color: var(--navy-light);
+}
+.api-hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.docs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+@media (max-width: 640px) {
+  .docs-grid { grid-template-columns: 1fr; }
+}
+.doc-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.doc-zone {
+  background: var(--card);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 0;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+.doc-zone:hover, .doc-zone.dragover {
+  border-color: var(--navy-light);
+  border-style: solid;
+}
+.doc-zone.has-content { border-style: solid; border-color: var(--green); }
+.doc-zone textarea {
+  width: 100%;
+  min-height: 180px;
+  border: none;
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.7;
+  resize: vertical;
+  background: transparent;
+  color: var(--text);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.doc-zone textarea:focus { outline: none; }
+.doc-zone textarea::placeholder { color: var(--muted); font-style: italic; }
+.doc-footer {
+  padding: 8px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+.doc-footer label {
+  cursor: pointer;
+  color: var(--navy-light);
+  font-weight: 600;
+}
+.doc-footer label:hover { text-decoration: underline; }
+.doc-footer input[type=file] { display: none; }
+
+.compare-btn {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #1B2A4A, #2D4A7A);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.5px;
+  margin-bottom: 32px;
+}
+.compare-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+.compare-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.results { margin-bottom: 48px; }
+.results-hidden { display: none; }
+
+.stat-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.stat-card {
+  flex: 1;
+  min-width: 100px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.stat-card .n {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 28px;
+  font-weight: 700;
+}
+.stat-card .l {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+.n-high { color: var(--red); }
+.n-medium { color: var(--orange); }
+.n-low { color: var(--green); }
+
+.summary-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.summary-card h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.summary-card p { font-size: 14px; line-height: 1.7; }
+
+.flags-card {
+  background: var(--red-bg);
+  border: 1px solid var(--red-border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+.flags-card h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  color: var(--red);
+  margin-bottom: 10px;
+}
+.flag-item {
+  font-size: 14px;
+  padding: 6px 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+
+.change-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.change-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.change-type {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 6px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.type-modified { background: #E3F2FD; color: #1565C0; }
+.type-added { background: var(--green-bg); color: var(--green); }
+.type-removed { background: var(--red-bg); color: var(--red); }
+.change-section {
+  font-size: 14px;
+  font-weight: 600;
+  flex: 1;
+}
+.change-risk {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+.risk-high { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+.risk-medium { background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-border); }
+.risk-low { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.change-body { padding: 16px 20px; }
+.change-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.change-text {
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.change-text.old { background: var(--red-bg); border: 1px solid var(--red-border); }
+.change-text.new { background: var(--green-bg); border: 1px solid var(--green-border); }
+.change-reason {
+  font-size: 12px;
+  color: var(--muted);
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+.recommend-card {
+  background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+  border: 1px solid var(--green-border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-top: 24px;
+}
+@media (prefers-color-scheme: dark) {
+  .recommend-card { background: linear-gradient(135deg, #0f2a15, #1a3a22); }
+}
+:root[data-theme="dark"] .recommend-card { background: linear-gradient(135deg, #0f2a15, #1a3a22); }
+:root[data-theme="light"] .recommend-card { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); }
+.recommend-card h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+.recommend-card p { font-size: 14px; line-height: 1.7; }
+
+.footer {
+  text-align: center;
+  padding: 32px 24px;
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+.footer a { color: var(--navy-light); text-decoration: none; }
+
+.loading {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--muted);
+}
+.loading .spinner {
+  width: 36px; height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--navy-light);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.privacy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--green-bg);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-top: 20px;
+}
+
+.mode-bar {
+  margin-bottom: 24px;
+}
+.mode-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+  display: flex;
+  gap: 4px;
+  box-shadow: var(--shadow);
+}
+.mode-option {
+  flex: 1;
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all .2s;
+  text-align: center;
+  background: transparent;
+}
+.mode-option:hover { background: var(--surface); }
+.mode-option.active {
+  border-color: var(--navy-light);
+  background: var(--surface);
+}
+.mode-option .mode-icon { font-size: 22px; margin-bottom: 4px; }
+.mode-option .mode-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.mode-option .mode-desc {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.mode-option .mode-price {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green);
+  margin-top: 6px;
+}
+
+.api-source-toggle {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 3px;
+  margin-bottom: 14px;
+}
+.api-src-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+}
+.api-src-btn.active {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.credits-coming {
+  text-align: center;
+  padding: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.credits-coming strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.multi-key-grid {
+  display: grid;
+  gap: 12px;
+}
+.key-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.key-row .key-provider {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 80px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.key-row input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: 'Courier New', monospace;
+  background: var(--surface);
+  color: var(--text);
+}
+.key-row input:focus { outline: none; border-color: var(--navy-light); }
+.key-row .key-status {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.key-status.ok { background: var(--green); }
+.key-status.missing { background: var(--border); }
+
+.council-results {
+  margin-top: 24px;
+  padding: 20px 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.council-results h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+.council-vote {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.vote-card {
+  flex: 1;
+  min-width: 150px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: center;
+}
+.vote-card .vote-ai {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.vote-card .vote-risk {
+  font-size: 20px;
+  font-weight: 700;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.vote-card .vote-changes {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.consensus-bar {
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+.consensus-unanimous { background: var(--green-bg); color: var(--green); }
+.consensus-majority { background: var(--orange-bg); color: var(--orange); }
+.consensus-split { background: var(--red-bg); color: var(--red); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-top container" style="max-width:900px;">
+    <div class="logo">VEGA Compare</div>
+    <div class="lang-switch">
+      <button class="lang-btn active" onclick="setLang('sl')">SI</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('de')">DE</button>
+    </div>
+  </div>
+  <h1 id="t-hero-title">Primerjaj pogodbi v 15 sekundah</h1>
+  <p id="t-hero-sub">Naloži staro in novo verzijo dokumenta. AI identificira vse razlike in oceni tveganje.</p>
+  <div class="trust-bar">
+    <span class="trust-item"><span class="dot"></span> <span id="t-trust-1">Dokumenti ostanejo lokalno</span></span>
+    <span class="trust-item"><span class="dot"></span> <span id="t-trust-2">Brez registracije</span></span>
+    <span class="trust-item"><span class="dot"></span> <span id="t-trust-3">Od 0.05 EUR / primerjava</span></span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="mode-bar">
+    <div class="mode-card">
+      <div class="mode-option active" onclick="setMode('fast')" id="mode-fast">
+        <div class="mode-icon">&#9889;</div>
+        <div class="mode-title" id="t-mode-fast-title">Hitra analiza</div>
+        <div class="mode-desc" id="t-mode-fast-desc">1 AI, enostavni dokumenti, 10 sekund</div>
+        <div class="mode-price" id="t-mode-fast-price">od 0.05 EUR</div>
+      </div>
+      <div class="mode-option" onclick="setMode('deep')" id="mode-deep">
+        <div class="mode-icon">&#128737;</div>
+        <div class="mode-title" id="t-mode-deep-title">Svet modrecev</div>
+        <div class="mode-desc" id="t-mode-deep-desc">3 AI neodvisno, kompleksni dokumenti, 30 sekund</div>
+        <div class="mode-price" id="t-mode-deep-price">od 0.50 EUR</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="api-bar">
+    <div class="api-card">
+      <div class="api-toggle" onclick="toggleApi()">
+        <span class="api-toggle-label" id="t-api-label">API nastavitve</span>
+        <span class="api-toggle-status missing" id="api-status-badge">—</span>
+      </div>
+      <div class="api-fields" id="api-fields">
+        <div class="api-source-toggle">
+          <button class="api-src-btn active" onclick="setApiSource('byok')" id="src-byok">
+            <span id="t-src-byok">Svoj API ključ</span>
+          </button>
+          <button class="api-src-btn" onclick="setApiSource('credits')" id="src-credits">
+            <span id="t-src-credits">Kupljeni krediti</span>
+          </button>
+        </div>
+
+        <div id="byok-panel">
+          <div id="keys-fast">
+            <div class="key-row">
+              <span class="key-provider">DeepSeek</span>
+              <input type="password" id="api-key-input" placeholder="sk-..." oninput="saveKeys()" />
+              <span class="key-status missing" id="ks-deepseek"></span>
+            </div>
+          </div>
+          <div id="keys-deep" style="display:none;">
+            <div class="multi-key-grid">
+              <div class="key-row">
+                <span class="key-provider">DeepSeek</span>
+                <input type="password" id="key-deepseek" placeholder="sk-..." oninput="saveKeys()" />
+                <span class="key-status missing" id="ks-deepseek-d"></span>
+              </div>
+              <div class="key-row">
+                <span class="key-provider">OpenAI</span>
+                <input type="password" id="key-openai" placeholder="sk-..." oninput="saveKeys()" />
+                <span class="key-status missing" id="ks-openai"></span>
+              </div>
+              <div class="key-row">
+                <span class="key-provider">Anthropic</span>
+                <input type="password" id="key-anthropic" placeholder="sk-ant-..." oninput="saveKeys()" />
+                <span class="key-status missing" id="ks-anthropic"></span>
+              </div>
+            </div>
+          </div>
+          <div class="api-hint" id="t-api-hint" style="margin-top:10px;">
+            Pridobi ključe na straneh ponudnikov — shranjeni so samo v tvojem brskalniku (localStorage).
+          </div>
+        </div>
+
+        <div id="credits-panel" style="display:none;">
+          <div class="credits-coming">
+            <strong id="t-credits-title">Krediti — kmalu na voljo</strong>
+            <span id="t-credits-desc">Kupite paket primerjav brez lastnega API ključa. Stripe / PayPal.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="docs-grid">
+    <div>
+      <div class="doc-label" id="t-old-label">Stari dokument</div>
+      <div class="doc-zone" id="zone-old"
+           ondragover="event.preventDefault();this.classList.add('dragover')"
+           ondragleave="this.classList.remove('dragover')"
+           ondrop="handleDrop(event,'old')">
+        <textarea id="text-old" placeholder="Prilepi besedilo stare pogodbe sem..." oninput="updateZone('old')"></textarea>
+        <div class="doc-footer">
+          <span id="count-old">0</span>
+          <label id="t-upload-old">
+            <input type="file" accept=".txt,.pdf,.docx" onchange="handleFile(this,'old')" />
+            Naloži .txt
+          </label>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="doc-label" id="t-new-label">Novi dokument</div>
+      <div class="doc-zone" id="zone-new"
+           ondragover="event.preventDefault();this.classList.add('dragover')"
+           ondragleave="this.classList.remove('dragover')"
+           ondrop="handleDrop(event,'new')">
+        <textarea id="text-new" placeholder="Prilepi besedilo nove pogodbe sem..." oninput="updateZone('new')"></textarea>
+        <div class="doc-footer">
+          <span id="count-new">0</span>
+          <label id="t-upload-new">
+            <input type="file" accept=".txt,.pdf,.docx" onchange="handleFile(this,'new')" />
+            Naloži .txt
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="compare-btn" id="btn-compare" onclick="runCompare()" disabled>
+    <span id="t-btn-compare">Primerjaj dokumenta</span>
+  </button>
+
+  <div class="results results-hidden" id="results"></div>
+
+  <div class="privacy-badge" style="display:flex;justify-content:center;margin-bottom:40px;">
+    <span id="t-privacy">Vaši dokumenti nikoli ne zapustijo vašega brskalnika. Na API se pošlje samo minimiziran segment besedila za analizo.</span>
+  </div>
+</div>
+
+<div class="footer">
+  VEGA Compare &copy; 2026 &mdash; <a href="mailto:leon.cigler@gmail.com">leon.cigler@gmail.com</a>
+</div>
+
+<script>
+const LANGS = {
+  sl: {
+    heroTitle: 'Primerjaj pogodbi v 15 sekundah',
+    heroSub: 'Naloži staro in novo verzijo dokumenta. AI identificira vse razlike in oceni tveganje.',
+    trust1: 'Dokumenti ostanejo lokalno',
+    trust2: 'Brez registracije',
+    trust3: 'Od 0.05 EUR / primerjava',
+    apiLabel: 'API nastavitve',
+    apiHint: 'Pridobi ključe na straneh ponudnikov — shranjeni so samo v tvojem brskalniku.',
+    oldLabel: 'Stari dokument',
+    newLabel: 'Novi dokument',
+    oldPlaceholder: 'Prilepi besedilo stare pogodbe sem...',
+    newPlaceholder: 'Prilepi besedilo nove pogodbe sem...',
+    upload: 'Naloži .txt',
+    btnCompare: 'Primerjaj dokumenta',
+    btnCompareFast: 'Hitra primerjava (1 AI)',
+    btnCompareDeep: 'Svet modrecev (3 AI)',
+    btnComparing: 'Analiziram razlike...',
+    btnComparingDeep: 'Zbiram mnenja treh AI ...',
+    privacy: 'Vaši dokumenti nikoli ne zapustijo vašega brskalnika. Na API se pošlje samo minimiziran segment besedila.',
+    risk: 'Tveganje',
+    changes: 'Sprememb',
+    highRisk: 'Visoko',
+    medRisk: 'Srednje',
+    lowRisk: 'Nizko',
+    summary: 'Povzetek',
+    redFlags: 'Kritična opozorila',
+    details: 'Podrobne razlike',
+    recommendation: 'Priporočilo',
+    old: 'STARO',
+    new: 'NOVO',
+    riskLabel: 'Tveganje',
+    modified: 'SPREMENJENO',
+    added: 'DODANO',
+    removed: 'ODSTRANJENO',
+    chars: 'znakov',
+    statusOk: 'Nastavljeno',
+    statusMissing: 'Ni nastavljeno',
+    statusPartial: 'Delno',
+    errorNoKey: 'Vnesi API ključ.',
+    errorNoDocs: 'Vnesi besedilo obeh dokumentov.',
+    errorApi: 'API napaka',
+    modeFastTitle: 'Hitra analiza',
+    modeFastDesc: '1 AI, enostavni dokumenti, 10 sekund',
+    modeFastPrice: 'od 0,05 EUR',
+    modeDeepTitle: 'Svet modrecev',
+    modeDeepDesc: '3 AI neodvisno, kompleksni dokumenti, 30 sekund',
+    modeDeepPrice: 'od 0,50 EUR',
+    srcByok: 'Svoj API ključ',
+    srcCredits: 'Kupljeni krediti',
+    creditsTitle: 'Krediti — kmalu na voljo',
+    creditsDesc: 'Kupite paket primerjav brez lastnega API ključa. Stripe / PayPal.',
+    councilTitle: 'Glasovanje AI sveta',
+    councilConsensus: 'Soglasno',
+    councilMajority: 'Večinsko',
+    councilSplit: 'Razdeljeno',
+    councilSynthesis: 'Sinteza',
+    errorDeepKeys: 'Za 3-AI analizo vnesi vse tri API ključe (DeepSeek + OpenAI + Anthropic).',
+    councilPhase1: '1. faza: Skeptik in Optimist analizirata...',
+    councilPhase2: '2. faza: Arbiter sintetizira...',
+    arbiterNotes: 'Arbiter — razlaga odločitve',
+  },
+  en: {
+    heroTitle: 'Compare contracts in 15 seconds',
+    heroSub: 'Upload old and new versions. AI identifies all changes and assesses risk.',
+    trust1: 'Documents stay local',
+    trust2: 'No registration',
+    trust3: 'From $0.05 / comparison',
+    apiLabel: 'API settings',
+    apiHint: 'Get keys from providers — stored only in your browser.',
+    oldLabel: 'Old document',
+    newLabel: 'New document',
+    oldPlaceholder: 'Paste old contract text here...',
+    newPlaceholder: 'Paste new contract text here...',
+    upload: 'Upload .txt',
+    btnCompare: 'Compare documents',
+    btnCompareFast: 'Quick comparison (1 AI)',
+    btnCompareDeep: 'AI Council (3 AI)',
+    btnComparing: 'Analyzing differences...',
+    btnComparingDeep: 'Gathering opinions from three AIs...',
+    privacy: 'Your documents never leave your browser. Only a minimized text segment is sent to the API for analysis.',
+    risk: 'Risk',
+    changes: 'Changes',
+    highRisk: 'High',
+    medRisk: 'Medium',
+    lowRisk: 'Low',
+    summary: 'Summary',
+    redFlags: 'Critical warnings',
+    details: 'Detailed changes',
+    recommendation: 'Recommendation',
+    old: 'OLD',
+    new: 'NEW',
+    riskLabel: 'Risk',
+    modified: 'MODIFIED',
+    added: 'ADDED',
+    removed: 'REMOVED',
+    chars: 'characters',
+    statusOk: 'Configured',
+    statusMissing: 'Not configured',
+    statusPartial: 'Partial',
+    errorNoKey: 'Enter your API key.',
+    errorNoDocs: 'Enter text for both documents.',
+    errorApi: 'API error',
+    modeFastTitle: 'Quick analysis',
+    modeFastDesc: '1 AI, simple documents, 10 seconds',
+    modeFastPrice: 'from $0.05',
+    modeDeepTitle: 'AI Council',
+    modeDeepDesc: '3 AI independently, complex documents, 30 seconds',
+    modeDeepPrice: 'from $0.50',
+    srcByok: 'Your API key',
+    srcCredits: 'Purchased credits',
+    creditsTitle: 'Credits — coming soon',
+    creditsDesc: 'Buy a comparison pack without your own API key. Stripe / PayPal.',
+    councilTitle: 'AI Council vote',
+    councilConsensus: 'Unanimous',
+    councilMajority: 'Majority',
+    councilSplit: 'Split',
+    councilSynthesis: 'Synthesis',
+    errorDeepKeys: 'For 3-AI analysis, enter all three API keys (DeepSeek + OpenAI + Anthropic).',
+    councilPhase1: 'Phase 1: Skeptic + Optimist analyzing...',
+    councilPhase2: 'Phase 2: Arbiter synthesizing...',
+    arbiterNotes: 'Arbiter — decision rationale',
+  },
+  de: {
+    heroTitle: 'Verträge in 15 Sekunden vergleichen',
+    heroSub: 'Laden Sie alte und neue Versionen hoch. KI identifiziert alle Änderungen und bewertet Risiken.',
+    trust1: 'Dokumente bleiben lokal',
+    trust2: 'Keine Registrierung',
+    trust3: 'Ab 0,05 EUR / Vergleich',
+    apiLabel: 'API-Einstellungen',
+    apiHint: 'Schlüssel von Anbietern erhalten — nur in Ihrem Browser gespeichert.',
+    oldLabel: 'Altes Dokument',
+    newLabel: 'Neues Dokument',
+    oldPlaceholder: 'Alten Vertragstext hier einfügen...',
+    newPlaceholder: 'Neuen Vertragstext hier einfügen...',
+    upload: '.txt hochladen',
+    btnCompare: 'Dokumente vergleichen',
+    btnCompareFast: 'Schnellvergleich (1 KI)',
+    btnCompareDeep: 'KI-Rat (3 KI)',
+    btnComparing: 'Unterschiede werden analysiert...',
+    btnComparingDeep: 'Sammle Meinungen von drei KIs...',
+    privacy: 'Ihre Dokumente verlassen niemals Ihren Browser. Nur ein minimiertes Textsegment wird zur Analyse an die API gesendet.',
+    risk: 'Risiko',
+    changes: 'Änderungen',
+    highRisk: 'Hoch',
+    medRisk: 'Mittel',
+    lowRisk: 'Niedrig',
+    summary: 'Zusammenfassung',
+    redFlags: 'Kritische Warnungen',
+    details: 'Detaillierte Änderungen',
+    recommendation: 'Empfehlung',
+    old: 'ALT',
+    new: 'NEU',
+    riskLabel: 'Risiko',
+    modified: 'GEÄNDERT',
+    added: 'HINZUGEFÜGT',
+    removed: 'ENTFERNT',
+    chars: 'Zeichen',
+    statusOk: 'Konfiguriert',
+    statusMissing: 'Nicht konfiguriert',
+    statusPartial: 'Teilweise',
+    errorNoKey: 'API-Schlüssel eingeben.',
+    errorNoDocs: 'Bitte Text beider Dokumente eingeben.',
+    errorApi: 'API-Fehler',
+    modeFastTitle: 'Schnellanalyse',
+    modeFastDesc: '1 KI, einfache Dokumente, 10 Sekunden',
+    modeFastPrice: 'ab 0,05 EUR',
+    modeDeepTitle: 'KI-Rat',
+    modeDeepDesc: '3 KI unabhängig, komplexe Dokumente, 30 Sekunden',
+    modeDeepPrice: 'ab 0,50 EUR',
+    srcByok: 'Eigener API-Schlüssel',
+    srcCredits: 'Gekaufte Credits',
+    creditsTitle: 'Credits — bald verfügbar',
+    creditsDesc: 'Kaufen Sie ein Vergleichspaket ohne eigenen API-Schlüssel. Stripe / PayPal.',
+    councilTitle: 'KI-Rat Abstimmung',
+    councilConsensus: 'Einstimmig',
+    councilMajority: 'Mehrheit',
+    councilSplit: 'Geteilt',
+    councilSynthesis: 'Synthese',
+    errorDeepKeys: 'Für 3-KI-Analyse alle drei API-Schlüssel eingeben (DeepSeek + OpenAI + Anthropic).',
+    councilPhase1: 'Phase 1: Skeptiker + Optimist analysieren...',
+    councilPhase2: 'Phase 2: Schiedsrichter synthetisiert...',
+    arbiterNotes: 'Schiedsrichter — Entscheidungsbegründung',
+  }
+};
+
+let lang = localStorage.getItem('vega-lang') || 'sl';
+let t = LANGS[lang];
+let mode = localStorage.getItem('vega-mode') || 'fast';
+let apiSource = 'byok';
+
+function setLang(l) {
+  lang = l;
+  t = LANGS[l];
+  localStorage.setItem('vega-lang', l);
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.trim() === l.toUpperCase()));
+  document.getElementById('t-hero-title').textContent = t.heroTitle;
+  document.getElementById('t-hero-sub').textContent = t.heroSub;
+  document.getElementById('t-trust-1').textContent = t.trust1;
+  document.getElementById('t-trust-2').textContent = t.trust2;
+  document.getElementById('t-trust-3').textContent = t.trust3;
+  document.getElementById('t-api-label').textContent = t.apiLabel;
+  document.getElementById('t-api-hint').textContent = t.apiHint;
+  document.getElementById('t-old-label').textContent = t.oldLabel;
+  document.getElementById('t-new-label').textContent = t.newLabel;
+  document.getElementById('text-old').placeholder = t.oldPlaceholder;
+  document.getElementById('text-new').placeholder = t.newPlaceholder;
+  document.getElementById('t-upload-old').lastChild.textContent = ' ' + t.upload;
+  document.getElementById('t-upload-new').lastChild.textContent = ' ' + t.upload;
+  document.getElementById('t-privacy').textContent = t.privacy;
+  document.getElementById('t-mode-fast-title').textContent = t.modeFastTitle;
+  document.getElementById('t-mode-fast-desc').textContent = t.modeFastDesc;
+  document.getElementById('t-mode-deep-title').textContent = t.modeDeepTitle;
+  document.getElementById('t-mode-deep-desc').textContent = t.modeDeepDesc;
+  document.getElementById('t-src-byok').textContent = t.srcByok;
+  document.getElementById('t-src-credits').textContent = t.srcCredits;
+  document.getElementById('t-credits-title').textContent = t.creditsTitle;
+  document.getElementById('t-credits-desc').textContent = t.creditsDesc;
+  document.getElementById('t-mode-fast-price').textContent = t.modeFastPrice;
+  document.getElementById('t-mode-deep-price').textContent = t.modeDeepPrice;
+  updateBtnLabel();
+  updateApiStatus();
+}
+
+function setMode(m) {
+  mode = m;
+  localStorage.setItem('vega-mode', m);
+  document.getElementById('mode-fast').classList.toggle('active', m === 'fast');
+  document.getElementById('mode-deep').classList.toggle('active', m === 'deep');
+  document.getElementById('keys-fast').style.display = m === 'fast' ? 'block' : 'none';
+  document.getElementById('keys-deep').style.display = m === 'deep' ? 'block' : 'none';
+  updateBtnLabel();
+  updateApiStatus();
+  updateBtn();
+}
+
+function setApiSource(src) {
+  apiSource = src;
+  document.getElementById('src-byok').classList.toggle('active', src === 'byok');
+  document.getElementById('src-credits').classList.toggle('active', src === 'credits');
+  document.getElementById('byok-panel').style.display = src === 'byok' ? 'block' : 'none';
+  document.getElementById('credits-panel').style.display = src === 'credits' ? 'block' : 'none';
+  updateBtn();
+}
+
+function updateBtnLabel() {
+  const label = mode === 'fast' ? t.btnCompareFast : t.btnCompareDeep;
+  document.getElementById('t-btn-compare').textContent = label;
+}
+
+function toggleApi() {
+  document.getElementById('api-fields').classList.toggle('open');
+}
+
+function saveKeys() {
+  const fast = document.getElementById('api-key-input').value.trim();
+  if (fast) localStorage.setItem('vega-api-key', fast);
+  else localStorage.removeItem('vega-api-key');
+
+  const ds = document.getElementById('key-deepseek').value.trim();
+  const oa = document.getElementById('key-openai').value.trim();
+  const an = document.getElementById('key-anthropic').value.trim();
+  if (ds) localStorage.setItem('vega-key-deepseek', ds);
+  else localStorage.removeItem('vega-key-deepseek');
+  if (oa) localStorage.setItem('vega-key-openai', oa);
+  else localStorage.removeItem('vega-key-openai');
+  if (an) localStorage.setItem('vega-key-anthropic', an);
+  else localStorage.removeItem('vega-key-anthropic');
+
+  updateKeyDots();
+  updateApiStatus();
+  updateBtn();
+}
+
+function updateKeyDots() {
+  const fast = localStorage.getItem('vega-api-key');
+  document.getElementById('ks-deepseek').className = 'key-status ' + (fast ? 'ok' : 'missing');
+
+  const ds = localStorage.getItem('vega-key-deepseek');
+  const oa = localStorage.getItem('vega-key-openai');
+  const an = localStorage.getItem('vega-key-anthropic');
+  document.getElementById('ks-deepseek-d').className = 'key-status ' + (ds ? 'ok' : 'missing');
+  document.getElementById('ks-openai').className = 'key-status ' + (oa ? 'ok' : 'missing');
+  document.getElementById('ks-anthropic').className = 'key-status ' + (an ? 'ok' : 'missing');
+}
+
+function updateApiStatus() {
+  const badge = document.getElementById('api-status-badge');
+  if (mode === 'fast') {
+    const key = localStorage.getItem('vega-api-key');
+    badge.textContent = key ? t.statusOk : t.statusMissing;
+    badge.className = 'api-toggle-status ' + (key ? 'ok' : 'missing');
+  } else {
+    const ds = localStorage.getItem('vega-key-deepseek');
+    const oa = localStorage.getItem('vega-key-openai');
+    const an = localStorage.getItem('vega-key-anthropic');
+    const count = [ds, oa, an].filter(Boolean).length;
+    if (count === 3) {
+      badge.textContent = t.statusOk;
+      badge.className = 'api-toggle-status ok';
+    } else if (count > 0) {
+      badge.textContent = t.statusPartial + ' (' + count + '/3)';
+      badge.className = 'api-toggle-status missing';
+    } else {
+      badge.textContent = t.statusMissing;
+      badge.className = 'api-toggle-status missing';
+    }
+  }
+}
+
+function updateZone(which) {
+  const text = document.getElementById('text-' + which).value;
+  const zone = document.getElementById('zone-' + which);
+  const count = document.getElementById('count-' + which);
+  zone.classList.toggle('has-content', text.length > 0);
+  count.textContent = text.length + ' ' + t.chars;
+  updateBtn();
+}
+
+function updateBtn() {
+  const old = document.getElementById('text-old').value.trim();
+  const nw = document.getElementById('text-new').value.trim();
+  let hasKey = false;
+  if (mode === 'fast') {
+    hasKey = !!localStorage.getItem('vega-api-key');
+  } else {
+    hasKey = !!localStorage.getItem('vega-key-deepseek')
+          && !!localStorage.getItem('vega-key-openai')
+          && !!localStorage.getItem('vega-key-anthropic');
+  }
+  document.getElementById('btn-compare').disabled = !(old && nw && hasKey);
+}
+
+function handleDrop(e, which) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) readFile(file, which);
+}
+
+function handleFile(input, which) {
+  const file = input.files[0];
+  if (file) readFile(file, which);
+}
+
+function readFile(file, which) {
+  if (file.name.endsWith('.txt')) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('text-' + which).value = e.target.result;
+      updateZone(which);
+    };
+    reader.readAsText(file);
+  } else {
+    alert(lang === 'sl' ? 'Trenutno podprt samo .txt format. Za PDF/DOCX kopiraj besedilo ročno.'
+        : lang === 'de' ? 'Derzeit wird nur .txt unterstützt. Für PDF/DOCX kopieren Sie den Text manuell.'
+        : 'Currently only .txt supported. For PDF/DOCX, copy-paste the text manually.');
+  }
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+const JSON_SCHEMA = `{
+  "summary": "1-2 sentence summary of changes",
+  "total_changes": 0,
+  "risk_level": "LOW" | "MEDIUM" | "HIGH",
+  "changes": [
+    {
+      "section": "article or section where change occurs",
+      "type": "MODIFIED" | "ADDED" | "REMOVED",
+      "old_text": "text in old document (or null if ADDED)",
+      "new_text": "text in new document (or null if REMOVED)",
+      "risk": "LOW" | "MEDIUM" | "HIGH",
+      "risk_reason": "why this change is risky (or not)"
+    }
+  ],
+  "red_flags": ["list of critical changes requiring attention"],
+  "recommendation": "concrete recommendation"
+}`;
+
+const VEGA_ROLES = {
+  skeptic: {
+    name: 'DeepSeek',
+    role: 'Skeptik / Pravni revizor',
+    persona: `You are VEGA Skeptic — a meticulous legal auditor. Your job is to PROTECT the client from hidden risks.
+
+APPROACH:
+- Assume EVERY change is potentially dangerous until proven otherwise
+- Look for: removed rights, shorter deadlines, higher penalties, new obligations, ambiguous wording
+- Flag vague language that could be exploited ("reasonable efforts", "as appropriate", "may")
+- Compare numerical values precisely (amounts, dates, percentages)
+- Err on the side of HIGH risk — it is safer to over-flag than to miss a trap
+- If a clause was removed entirely, treat it as HIGH risk by default`
+  },
+  optimist: {
+    name: 'OpenAI',
+    role: 'Optimist / Poslovni svetovalec',
+    persona: `You are VEGA Optimist — a pragmatic business advisor. Your job is to identify IMPROVEMENTS and context.
+
+APPROACH:
+- Look for changes that BENEFIT the client: better terms, clearer language, added protections
+- Distinguish between cosmetic/editorial changes (LOW) and substantive changes (MEDIUM/HIGH)
+- Consider business context: some changes may look risky but are standard industry practice
+- Only flag as HIGH risk if the change is genuinely dangerous, not merely different
+- Recognize modernization updates (GDPR compliance, inclusive language) as positive
+- Provide business rationale for why a change might be acceptable`
+  },
+  arbiter: {
+    name: 'Claude',
+    role: 'Arbiter / Razsodnik',
+    persona: `You are VEGA Arbiter — the final judge in a 3-AI legal council. You receive the findings of a Skeptic (who flags all risks) and an Optimist (who identifies improvements).
+
+APPROACH:
+- Weigh both perspectives: the Skeptic's caution and the Optimist's pragmatism
+- For each disputed change, decide: is the Skeptic right to worry, or is the Optimist's context valid?
+- Your risk assessment should be CALIBRATED: not as aggressive as the Skeptic, not as lenient as the Optimist
+- Produce a FINAL synthesis that a lawyer or executive can act on
+- Your recommendation should be concrete and actionable
+- Note where the Skeptic and Optimist disagreed and explain your reasoning`
+  }
+};
+
+function buildPrompt(oldText, newText, role) {
+  const docBlock = `OLD DOCUMENT:\n${oldText.substring(0, 4000)}\n\nNEW DOCUMENT:\n${newText.substring(0, 4000)}`;
+  const langInstr = 'Auto-detect the language of the documents and respond in THAT SAME LANGUAGE.';
+
+  if (!role) {
+    return `You are a legal document analyst. Compare the OLD and NEW versions of a contract/document.
+
+${docBlock}
+
+TASK:
+1. Identify ALL differences between the documents
+2. Assess RISK for each change
+3. Flag: shorter deadlines, higher penalties, new liabilities, removed rights, price changes
+4. ${langInstr}
+
+RESPOND IN JSON FORMAT (use the same language as the documents for all text fields):
+${JSON_SCHEMA}`;
+  }
+
+  const r = VEGA_ROLES[role];
+  return `${r.persona}
+
+Compare these two document versions:
+
+${docBlock}
+
+TASK:
+1. Identify ALL differences between the documents
+2. Assess RISK for each change according to your role as ${r.role}
+3. ${langInstr}
+
+RESPOND IN JSON FORMAT (use the same language as the documents for all text fields):
+${JSON_SCHEMA}`;
+}
+
+function buildArbiterPrompt(oldText, newText, skepticResult, optimistResult) {
+  const r = VEGA_ROLES.arbiter;
+  const langInstr = 'Auto-detect the language of the documents and respond in THAT SAME LANGUAGE.';
+  return `${r.persona}
+
+SKEPTIC FINDINGS:
+${JSON.stringify(skepticResult, null, 2).substring(0, 3000)}
+
+OPTIMIST FINDINGS:
+${JSON.stringify(optimistResult, null, 2).substring(0, 3000)}
+
+ORIGINAL DOCUMENTS FOR REFERENCE:
+OLD: ${oldText.substring(0, 2000)}
+NEW: ${newText.substring(0, 2000)}
+
+YOUR TASK AS ARBITER:
+1. Review both analyses above
+2. For each change found, decide the FINAL risk level considering both perspectives
+3. Where they disagree, explain briefly why you side with one or the other
+4. Produce the definitive assessment
+5. ${langInstr}
+
+RESPOND IN JSON FORMAT (use the same language as the documents):
+{
+  "summary": "1-2 sentence final synthesis",
+  "total_changes": 0,
+  "risk_level": "LOW" | "MEDIUM" | "HIGH",
+  "changes": [
+    {
+      "section": "article or section",
+      "type": "MODIFIED" | "ADDED" | "REMOVED",
+      "old_text": "...",
+      "new_text": "...",
+      "risk": "LOW" | "MEDIUM" | "HIGH",
+      "risk_reason": "arbiter reasoning — who was right (Skeptic/Optimist) and why"
+    }
+  ],
+  "red_flags": ["only genuinely critical items that survived arbitration"],
+  "recommendation": "final actionable recommendation",
+  "arbiter_notes": "brief explanation of key disagreements and how you resolved them"
+}`;
+}
+
+async function callDeepSeek(apiKey, prompt) {
+  const res = await fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'deepseek-chat',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.1,
+      response_format: { type: 'json_object' }
+    })
+  });
+  if (!res.ok) throw new Error('DeepSeek: ' + (await res.text()).substring(0, 200));
+  const data = await res.json();
+  return parseAIResponse(data.choices?.[0]?.message?.content || '');
+}
+
+async function callOpenAI(apiKey, prompt) {
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'gpt-4o-mini',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.1,
+      response_format: { type: 'json_object' }
+    })
+  });
+  if (!res.ok) throw new Error('OpenAI: ' + (await res.text()).substring(0, 200));
+  const data = await res.json();
+  return parseAIResponse(data.choices?.[0]?.message?.content || '');
+}
+
+async function callAnthropic(apiKey, prompt) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'x-api-key': apiKey,
+      'Content-Type': 'application/json',
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 4096,
+      messages: [{ role: 'user', content: prompt + '\n\nIMPORTANT: Respond with valid JSON only, no markdown.' }],
+    })
+  });
+  if (!res.ok) throw new Error('Anthropic: ' + (await res.text()).substring(0, 200));
+  const data = await res.json();
+  const text = data.content?.[0]?.text || '';
+  return parseAIResponse(text);
+}
+
+function parseAIResponse(text) {
+  let cleaned = text.replace(/^```json\s*/, '').replace(/```$/, '').trim();
+  if (cleaned.startsWith('```')) cleaned = cleaned.split('\n').slice(1).join('\n');
+  if (cleaned.endsWith('```')) cleaned = cleaned.slice(0, -3);
+  return JSON.parse(cleaned.trim());
+}
+
+function synthesizeCouncil(results) {
+  const names = ['DeepSeek', 'OpenAI', 'Claude'];
+  const valid = results.map((r, i) => r ? { name: names[i], data: r } : null).filter(Boolean);
+  if (valid.length === 0) return null;
+  if (valid.length === 1) return valid[0].data;
+
+  const risks = valid.map(v => v.data.risk_level);
+  const riskScore = r => r === 'HIGH' ? 3 : r === 'MEDIUM' ? 2 : 1;
+  const avgRisk = risks.reduce((s, r) => s + riskScore(r), 0) / risks.length;
+  const finalRisk = avgRisk >= 2.5 ? 'HIGH' : avgRisk >= 1.5 ? 'MEDIUM' : 'LOW';
+
+  const allChanges = [];
+  const seen = new Set();
+  for (const v of valid) {
+    for (const ch of (v.data.changes || [])) {
+      const key = (ch.section || '') + '|' + (ch.type || '');
+      if (!seen.has(key)) {
+        seen.add(key);
+        ch._sources = [v.name];
+        allChanges.push(ch);
+      } else {
+        const existing = allChanges.find(c => (c.section || '') + '|' + (c.type || '') === key);
+        if (existing) existing._sources.push(v.name);
+      }
+    }
+  }
+
+  const allFlags = [...new Set(valid.flatMap(v => v.data.red_flags || []))];
+
+  const unanimous = new Set(risks).size === 1;
+  const consensusType = unanimous ? 'unanimous' : (new Set(risks).size === 2 ? 'majority' : 'split');
+
+  return {
+    summary: valid[0].data.summary,
+    total_changes: allChanges.length,
+    risk_level: finalRisk,
+    changes: allChanges,
+    red_flags: allFlags,
+    recommendation: valid[0].data.recommendation,
+    _council: {
+      votes: valid.map(v => ({ name: v.name, risk: v.data.risk_level, changes: (v.data.changes || []).length })),
+      consensus: consensusType,
+    }
+  };
+}
+
+async function runCompare() {
+  const oldText = document.getElementById('text-old').value.trim();
+  const newText = document.getElementById('text-new').value.trim();
+
+  if (!oldText || !newText) { alert(t.errorNoDocs); return; }
+
+  const btn = document.getElementById('btn-compare');
+  const out = document.getElementById('results');
+  btn.disabled = true;
+  out.classList.remove('results-hidden');
+
+  if (mode === 'fast') {
+    const apiKey = localStorage.getItem('vega-api-key');
+    if (!apiKey) { alert(t.errorNoKey); btn.disabled = false; return; }
+    document.getElementById('t-btn-compare').textContent = t.btnComparing;
+    out.innerHTML = `<div class="loading"><div class="spinner"></div><p>${t.btnComparing}</p></div>`;
+
+    try {
+      const c = await callDeepSeek(apiKey, buildPrompt(oldText, newText));
+      renderResults(c);
+    } catch (e) {
+      out.innerHTML = `<div class="summary-card"><h3>${t.errorApi}</h3><p>${esc(e.message)}</p></div>`;
+    }
+  } else {
+    const ks = {
+      deepseek: localStorage.getItem('vega-key-deepseek'),
+      openai: localStorage.getItem('vega-key-openai'),
+      anthropic: localStorage.getItem('vega-key-anthropic'),
+    };
+    if (!ks.deepseek || !ks.openai || !ks.anthropic) {
+      alert(t.errorDeepKeys); btn.disabled = false; return;
+    }
+
+    // VEGA Dialectical Council: Skeptic + Optimist in parallel, then Arbiter synthesizes
+    document.getElementById('t-btn-compare').textContent = t.btnComparingDeep;
+    out.innerHTML = `<div class="loading"><div class="spinner"></div><p>${t.councilPhase1 || 'Phase 1: Skeptic + Optimist...'}</p></div>`;
+
+    const skepticPrompt = buildPrompt(oldText, newText, 'skeptic');
+    const optimistPrompt = buildPrompt(oldText, newText, 'optimist');
+
+    const phase1 = await Promise.allSettled([
+      callDeepSeek(ks.deepseek, skepticPrompt),
+      callOpenAI(ks.openai, optimistPrompt),
+    ]);
+
+    const skepticResult = phase1[0].status === 'fulfilled' ? phase1[0].value : null;
+    const optimistResult = phase1[1].status === 'fulfilled' ? phase1[1].value : null;
+    const phase1Errors = phase1.map((r, i) => r.status === 'rejected' ? ['Skeptik','Optimist'][i] + ': ' + r.reason.message : null).filter(Boolean);
+
+    if (!skepticResult && !optimistResult) {
+      out.innerHTML = `<div class="summary-card"><h3>${t.errorApi}</h3><p>${esc(phase1Errors.join(' | '))}</p></div>`;
+      btn.disabled = false;
+      updateBtnLabel();
+      return;
+    }
+
+    // Phase 2: Arbiter gets both findings and produces final synthesis
+    out.innerHTML = `<div class="loading"><div class="spinner"></div><p>${t.councilPhase2 || 'Phase 2: Arbiter synthesis...'}</p></div>`;
+
+    let arbiterResult = null;
+    let arbiterError = null;
+    if (skepticResult && optimistResult) {
+      try {
+        const arbiterPrompt = buildArbiterPrompt(oldText, newText, skepticResult, optimistResult);
+        arbiterResult = await callAnthropic(ks.anthropic, arbiterPrompt);
+      } catch (e) {
+        arbiterError = 'Arbiter: ' + e.message;
+      }
+    }
+
+    const allErrors = [...phase1Errors, ...(arbiterError ? [arbiterError] : [])];
+
+    // Build council display data
+    const council = {
+      votes: [],
+      consensus: 'unanimous',
+    };
+    if (skepticResult) council.votes.push({ name: VEGA_ROLES.skeptic.role, risk: skepticResult.risk_level, changes: (skepticResult.changes || []).length });
+    if (optimistResult) council.votes.push({ name: VEGA_ROLES.optimist.role, risk: optimistResult.risk_level, changes: (optimistResult.changes || []).length });
+    if (arbiterResult) council.votes.push({ name: VEGA_ROLES.arbiter.role, risk: arbiterResult.risk_level, changes: (arbiterResult.changes || []).length });
+
+    const risks = council.votes.map(v => v.risk);
+    council.consensus = new Set(risks).size === 1 ? 'unanimous' : new Set(risks).size === 2 ? 'majority' : 'split';
+
+    // Use arbiter result as final if available, otherwise synthesize
+    const final = arbiterResult || synthesizeCouncil([skepticResult, optimistResult, null]);
+    if (final) {
+      final._council = council;
+      final._arbiterNotes = arbiterResult?.arbiter_notes || null;
+      renderResults(final, allErrors);
+    } else {
+      out.innerHTML = `<div class="summary-card"><h3>${t.errorApi}</h3><p>${esc(allErrors.join(' | '))}</p></div>`;
+    }
+  }
+
+  btn.disabled = false;
+  updateBtnLabel();
+}
+
+function renderResults(c, errors) {
+  const out = document.getElementById('results');
+  const changes = c.changes || [];
+  const flags = c.red_flags || [];
+  const riskClass = c.risk_level === 'HIGH' ? 'n-high' : c.risk_level === 'MEDIUM' ? 'n-medium' : 'n-low';
+  const typeLabels = { MODIFIED: t.modified, ADDED: t.added, REMOVED: t.removed };
+  const typeClasses = { MODIFIED: 'type-modified', ADDED: 'type-added', REMOVED: 'type-removed' };
+
+  let html = '';
+
+  if (c._council) {
+    const con = c._council;
+    const conClass = con.consensus === 'unanimous' ? 'consensus-unanimous' : con.consensus === 'majority' ? 'consensus-majority' : 'consensus-split';
+    const conLabel = con.consensus === 'unanimous' ? t.councilConsensus : con.consensus === 'majority' ? t.councilMajority : t.councilSplit;
+
+    html += `<div class="council-results">
+      <h3>${t.councilTitle}</h3>
+      <div class="council-vote">
+        ${con.votes.map(v => {
+          const vc = v.risk === 'HIGH' ? 'n-high' : v.risk === 'MEDIUM' ? 'n-medium' : 'n-low';
+          return `<div class="vote-card">
+            <div class="vote-ai">${esc(v.name)}</div>
+            <div class="vote-risk ${vc}">${v.risk}</div>
+            <div class="vote-changes">${v.changes} ${t.changes.toLowerCase()}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="consensus-bar ${conClass}">${conLabel}: ${c.risk_level}</div>
+      ${errors && errors.length ? `<div style="margin-top:10px;font-size:12px;color:var(--muted);">${errors.map(e => esc(e)).join('<br>')}</div>` : ''}
+    </div>`;
+  }
+
+  html += `<div class="stat-row" style="margin-top:24px;">
+    <div class="stat-card"><div class="n ${riskClass}">${c.risk_level || '?'}</div><div class="l">${t.risk}</div></div>
+    <div class="stat-card"><div class="n">${c.total_changes || changes.length}</div><div class="l">${t.changes}</div></div>
+    <div class="stat-card"><div class="n n-high">${changes.filter(x=>x.risk==='HIGH').length}</div><div class="l">${t.highRisk}</div></div>
+    <div class="stat-card"><div class="n n-medium">${changes.filter(x=>x.risk==='MEDIUM').length}</div><div class="l">${t.medRisk}</div></div>
+    <div class="stat-card"><div class="n n-low">${changes.filter(x=>x.risk==='LOW').length}</div><div class="l">${t.lowRisk}</div></div>
+  </div>`;
+
+  if (c.summary) {
+    html += `<div class="summary-card"><h3>${t.summary}</h3><p>${esc(c.summary)}</p></div>`;
+  }
+
+  if (flags.length) {
+    html += `<div class="flags-card"><h3>${t.redFlags}</h3>
+      ${flags.map(f => `<div class="flag-item"><span style="flex-shrink:0;">&#9888;</span> ${esc(f)}</div>`).join('')}
+    </div>`;
+  }
+
+  if (changes.length) {
+    html += `<h3 style="font-family:Georgia,serif;font-size:18px;margin:24px 0 14px;">${t.details} (${changes.length})</h3>`;
+    for (const ch of changes) {
+      const riskCls = ch.risk === 'HIGH' ? 'risk-high' : ch.risk === 'MEDIUM' ? 'risk-medium' : 'risk-low';
+      const sources = ch._sources ? `<span style="font-size:10px;color:var(--muted);margin-left:8px;">${ch._sources.join(' + ')}</span>` : '';
+      html += `<div class="change-card">
+        <div class="change-header">
+          <span class="change-type ${typeClasses[ch.type] || 'type-modified'}">${typeLabels[ch.type] || ch.type}</span>
+          <span class="change-section">${esc(ch.section || '')}${sources}</span>
+          <span class="change-risk ${riskCls}">${ch.risk}</span>
+        </div>
+        <div class="change-body">`;
+
+      if (ch.old_text) {
+        html += `<div class="change-label">${t.old}:</div>
+          <div class="change-text old">${esc(ch.old_text)}</div>`;
+      }
+      if (ch.new_text) {
+        html += `<div class="change-label">${t.new}:</div>
+          <div class="change-text new">${esc(ch.new_text)}</div>`;
+      }
+      if (ch.risk_reason) {
+        html += `<div class="change-reason"><strong>${t.riskLabel}:</strong> ${esc(ch.risk_reason)}</div>`;
+      }
+      html += `</div></div>`;
+    }
+  }
+
+  if (c._arbiterNotes) {
+    html += `<div class="summary-card" style="border-left:4px solid var(--navy-light);">
+      <h3>${t.arbiterNotes || 'Arbiter'}</h3>
+      <p>${esc(c._arbiterNotes)}</p>
+    </div>`;
+  }
+
+  if (c.recommendation) {
+    html += `<div class="recommend-card"><h3>${t.recommendation}</h3><p>${esc(c.recommendation)}</p></div>`;
+  }
+
+  out.innerHTML = html;
+}
+
+// Init
+document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.trim() === lang.toUpperCase()));
+const savedKey = localStorage.getItem('vega-api-key');
+if (savedKey) document.getElementById('api-key-input').value = savedKey;
+const savedDs = localStorage.getItem('vega-key-deepseek');
+const savedOa = localStorage.getItem('vega-key-openai');
+const savedAn = localStorage.getItem('vega-key-anthropic');
+if (savedDs) document.getElementById('key-deepseek').value = savedDs;
+if (savedOa) document.getElementById('key-openai').value = savedOa;
+if (savedAn) document.getElementById('key-anthropic').value = savedAn;
+setMode(mode);
+setLang(lang);
+updateKeyDots();
+</script>
+</body>
+</html>
